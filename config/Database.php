@@ -97,13 +97,24 @@ class Database {
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ];
 
-            if ($my['ssl'] && defined('PDO::MYSQL_ATTR_SSL_CA')) {
-                $ca = self::getSslCaPath();
-                if ($ca !== null) {
-                    $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
-                } else {
-                    $options[PDO::MYSQL_ATTR_SSL_CA] = true;
-                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            if ($my['ssl']) {
+                $attrSslCa = defined('Pdo\\Mysql::ATTR_SSL_CA')
+                    ? constant('Pdo\\Mysql::ATTR_SSL_CA')
+                    : (defined('PDO::MYSQL_ATTR_SSL_CA') ? constant('PDO::MYSQL_ATTR_SSL_CA') : null);
+                $attrSslVerify = defined('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')
+                    ? constant('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')
+                    : (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT') ? constant('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT') : null);
+
+                if ($attrSslCa !== null) {
+                    $ca = self::getSslCaPath();
+                    if ($ca !== null) {
+                        $options[$attrSslCa] = $ca;
+                    } else {
+                        $options[$attrSslCa] = true;
+                        if ($attrSslVerify !== null) {
+                            $options[$attrSslVerify] = false;
+                        }
+                    }
                 }
             }
 

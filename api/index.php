@@ -5,6 +5,9 @@
  * Solo permite el acceso a las páginas públicas/módulos autorizados.
  */
 
+// En producción (Vercel), enviar avisos a los logs en lugar de mostrarlos en pantalla
+ini_set('display_errors', '0');
+
 $ruta = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $archivo = ltrim((string)$ruta, '/');
 
